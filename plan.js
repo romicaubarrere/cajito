@@ -6,6 +6,7 @@ export function createPlan(meta, target, resolution = 'auto') {
   if (!Number.isFinite(targetMB) || targetMB < 0.5) throw new Error('Elegí un tamaño de al menos 0,5 MB.');
   if (![meta?.w, meta?.h, meta?.dur].every(n => Number.isFinite(n) && n > 0)) throw new Error('No se pudo leer la duración o la resolución del video.');
   const budget = targetMB * MB * 8 * 0.9 / meta.dur - AUDIO_BPS;
+  if (!Number.isSafeInteger(Math.ceil(budget))) throw new Error('Revisá el tamaño y la duración del video.');
   const vbps = Math.max(150000, budget);
   const shortSide = Math.min(meta.w, meta.h);
   const automatic = vbps >= 4.5e6 ? 1080 : vbps >= 2e6 ? 720 : vbps >= 900e3 ? 480 : 360;
