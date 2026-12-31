@@ -93,3 +93,6 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:b
 details.local-note{margin:0;text-align:center}
 details.local-note>summary{display:inline-flex;justify-content:center;min-height:44px;align-items:center;cursor:pointer;color:var(--muted);font-size:.85rem}
 details.local-note>p{margin:0 0 8px;color:var(--muted);font-size:.85rem}
+
+/* Conversor: barra local de OCR, lectura por páginas y etapas sin porcentaje inventado. */
+.document-progress{display:grid;gap:9px;margin-top:-4px}.document-progress[hidden]{display:none}.document-progress-label{margin:0;font-size:.83rem;color:var(--muted);font-weight:600}.document-progress .status-bar{margin:0}.document-progress .status-bar.indeterminate>div{background:repeating-linear-gradient(135deg,var(--accent-soft) 0,var(--accent-soft) 8px,var(--line) 8px,var(--line) 15px);transition:none}.document-progress .status-bar:not(.indeterminate)>div{transition:none}

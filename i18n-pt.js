@@ -3,6 +3,19 @@
 // O guia do Kobo não está traduzido: é um serviço e um fluxo pensados para quem lê em espanhol.
 
 export const PT = {
+  "OCR de la hoja actual": "OCR da folha atual",
+  "OCR de la mitad actual": "OCR da metade atual",
+  "Lectura del PDF": "Leitura do PDF",
+  "Preparación de la conversión": "Preparação da conversão",
+  "Preparando el documento…": "Preparando o documento…",
+  "Preparación de OCR": "Preparação do OCR",
+  "Preparando el reconocimiento…": "Preparando o reconhecimento…",
+  "Orden de lectura": "Ordem de leitura",
+  "Ordenando texto de la hoja actual…": "Organizando o texto da folha atual…",
+  "Creación del archivo": "Criação do arquivo",
+  "Creando el archivo de salida…": "Criando o arquivo de saída…",
+  "Cancelación": "Cancelamento",
+  "Cancelando la conversión…": "Cancelando a conversão…",
   "Hay una versión nueva de Cajito": "Há uma nova versão do Cajito",
   "Actualizar": "Atualizar",
   "Ahora no": "Agora não",
@@ -608,6 +621,13 @@ export const PT = {
 };
 
 export const PATTERNS = [
+  [/^(\d+)% de esta (hoja|mitad) \(no del documento completo\)\.$/, m => `${m[1]}% desta ${m[2] === 'hoja' ? 'folha' : 'metade'} (não do documento completo).`],
+  [/^Páginas leídas: (\d+) de (\d+)\.$/, m => `Páginas lidas: ${m[1]} de ${m[2]}.`],
+  [/^Hoja (\d+) de (\d+)(?: · (izquierda|derecha))? · OCR (\d+)%$/, m => `Folha ${m[1]} de ${m[2]}${m[3] ? ' · ' + (m[3] === 'izquierda' ? 'esquerda' : 'direita') : ''} · OCR ${m[4]}%`],
+  [/^Hoja (\d+) de (\d+)(?: · (izquierda|derecha))? · ordenando texto…$/, m => `Folha ${m[1]} de ${m[2]}${m[3] ? ' · ' + (m[3] === 'izquierda' ? 'esquerda' : 'direita') : ''} · organizando texto…`],
+  [/^Leyendo tanda (\d+) de (\d+) · página (\d+) de (\d+)… El resultado será un solo archivo\.$/, m => `Lendo lote ${m[1]} de ${m[2]} · página ${m[3]} de ${m[4]}… O resultado será um único arquivo.`],
+  [/^Cargando OCR en (español|inglés)… La primera carga puede demorar\.$/, m => `Carregando OCR em ${m[1] === 'español' ? 'espanhol' : 'inglês'}… O primeiro carregamento pode demorar.`],
+  [/^Creando ([A-Z0-9]+)…$/, m => `Criando ${m[1]}…`],
   [/^Recibimos (\d+) archivos\.$/, (m) => `Recebemos ${m[1]} arquivos.`],
   [/^Recibimos (.+)\.$/, (m) => `Recebemos ${m[1]}.`],
   [/^(\d+) imágenes elegidas\.$/, (m) => `${m[1]} imagens escolhidas.`],

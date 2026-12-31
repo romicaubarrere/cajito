@@ -83,7 +83,19 @@ try {
           await page.locator('#docFile').setInputFiles({name:'scan.pdf',mimeType:'application/pdf',buffer:Buffer.from(bytes)});
           await page.locator('#docAdvanced').evaluate(el=>el.open=true);
           await page.locator('#docScan').check();await page.locator('#docLanguage').selectOption('eng');await page.locator('#docForceOCR').check();await page.locator('#docFormat').selectOption('txt');
+          await page.evaluate(()=>{
+            const wrap=document.querySelector('.document-progress'),bar=wrap.querySelector('.bar');
+            window.__docProgressQA=[];
+            window.__docProgressObserver=new MutationObserver(()=>{
+              if(!wrap.hidden&&bar.hasAttribute('aria-valuenow'))window.__docProgressQA.push({label:bar.getAttribute('aria-label'),text:wrap.querySelector('.document-progress-label').textContent,value:Number(bar.getAttribute('aria-valuenow'))});
+            });
+            window.__docProgressObserver.observe(wrap,{attributes:true,childList:true,subtree:true,characterData:true});
+          });
           await page.locator('#docConvert').click();await page.locator('#docDownload').waitFor({timeout:120000});
+          const progress=await page.evaluate(()=>{window.__docProgressObserver.disconnect();return window.__docProgressQA;});
+          assert.ok(progress.some(x=>/^OCR de la (hoja|mitad) actual$/.test(x.label)&&x.text.includes('no del documento completo')&&x.value>=0&&x.value<=100),'OCR real debe informar progreso local de la hoja o mitad');
+          assert.equal(await page.locator('.document-progress').isHidden(),true);
+
           const [d]=await Promise.all([page.waitForEvent('download'),page.locator('#docDownload').click()]);
           assert.match(await readFile(await d.path(),'utf8'),/hello\s+world/i);
         }],

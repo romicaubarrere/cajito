@@ -3,6 +3,19 @@
 // La guía del Kobo no está traducida: es un servicio y un flujo pensados para quien lee en español.
 
 export const EN = {
+  "OCR de la hoja actual": "OCR of the current sheet",
+  "OCR de la mitad actual": "OCR of the current half",
+  "Lectura del PDF": "Reading the PDF",
+  "Preparación de la conversión": "Preparing conversion",
+  "Preparando el documento…": "Preparing the document…",
+  "Preparación de OCR": "Preparing OCR",
+  "Preparando el reconocimiento…": "Preparing text recognition…",
+  "Orden de lectura": "Reading order",
+  "Ordenando texto de la hoja actual…": "Ordering text on the current sheet…",
+  "Creación del archivo": "Creating the file",
+  "Creando el archivo de salida…": "Creating the output file…",
+  "Cancelación": "Cancellation",
+  "Cancelando la conversión…": "Cancelling conversion…",
   "Hay una versión nueva de Cajito": "There is a new version of Cajito", "Actualizar": "Update", "Ahora no": "Not now",
   // Quitar datos de fotos y completar formularios PDF
   "Quitar datos de fotos": "Remove photo data", "Sacar ubicación, cámara y fecha": "Remove location, camera and date",
@@ -276,6 +289,13 @@ export const EN = {
 
 // Mensajes con datos variables. Cada patrón recibe los grupos y una función para traducir el resto.
 export const PATTERNS = [
+  [/^(\d+)% de esta (hoja|mitad) \(no del documento completo\)\.$/, m => `${m[1]}% of this ${m[2] === 'hoja' ? 'sheet' : 'half'} (not the whole document).`],
+  [/^Páginas leídas: (\d+) de (\d+)\.$/, m => `Pages read: ${m[1]} of ${m[2]}.`],
+  [/^Hoja (\d+) de (\d+)(?: · (izquierda|derecha))? · OCR (\d+)%$/, m => `Sheet ${m[1]} of ${m[2]}${m[3] ? ' · ' + (m[3] === 'izquierda' ? 'left' : 'right') : ''} · OCR ${m[4]}%`],
+  [/^Hoja (\d+) de (\d+)(?: · (izquierda|derecha))? · ordenando texto…$/, m => `Sheet ${m[1]} of ${m[2]}${m[3] ? ' · ' + (m[3] === 'izquierda' ? 'left' : 'right') : ''} · ordering text…`],
+  [/^Leyendo tanda (\d+) de (\d+) · página (\d+) de (\d+)… El resultado será un solo archivo\.$/, m => `Reading batch ${m[1]} of ${m[2]} · page ${m[3]} of ${m[4]}… The result will be one file.`],
+  [/^Cargando OCR en (español|inglés)… La primera carga puede demorar\.$/, m => `Loading OCR in ${m[1] === 'español' ? 'Spanish' : 'English'}… The first load can take a while.`],
+  [/^Creando ([A-Z0-9]+)…$/, m => `Creating ${m[1]}…`],
   [/^Recibimos (\d+) archivos\.$/, (m) => `We received ${m[1]} files.`],
   [/^Recibimos (.+)\.$/, (m) => `We received ${m[1]}.`],
   [/^(\d+) imágenes elegidas\.$/, (m) => `${m[1]} images chosen.`],
