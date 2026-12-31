@@ -110,6 +110,49 @@ try {
     assert.equal(result.done, true); assert.equal(result.idle, true);
   });
 
+  await step('conversor: avance de lectura y OCR local en tres idiomas', async () => {
+    await page.goto(url + '#convertir');
+    await page.locator('#panel-document').waitFor();
+    const progress = page.locator('.document-progress');
+    const bar = progress.getByRole('progressbar');
+    const label = progress.locator('.document-progress-label');
+    const state = async (text, active = true) => {
+      await page.evaluate(({text, active}) => {
+        const status = document.getElementById('docStatus');
+        status.dataset.progressText = text;
+        status.textContent = text;
+        document.getElementById('docCancel').hidden = !active;
+      }, {text, active});
+    };
+    await state('Preparando conversión…');
+    await progress.waitFor({state:'visible'});
+    assert.equal(await bar.getAttribute('aria-valuenow'), null);
+    await state('Leyendo tanda 1 de 2 · página 250 de 700… El resultado será un solo archivo.');
+    await label.filter({hasText:'Páginas leídas: 249 de 700.'}).waitFor();
+    assert.equal(await bar.getAttribute('aria-valuenow'), '35');
+    await state('Hoja 2 de 6 · izquierda · OCR 60%');
+    await label.filter({hasText:'60% de esta mitad (no del documento completo).'}).waitFor();
+    assert.equal(await bar.getAttribute('aria-valuenow'), '60');
+    assert.equal(await bar.getAttribute('aria-label'), 'OCR de la mitad actual');
+    await page.locator('#langToggle').selectOption('en');
+    await label.filter({hasText:'60% of this half (not the whole document).'}).waitFor();
+    assert.equal(await bar.getAttribute('aria-label'), 'OCR of the current half');
+    await page.locator('#langToggle').selectOption('pt');
+    await label.filter({hasText:'60% desta metade (não do documento completo).'}).waitFor();
+    assert.equal(await bar.getAttribute('aria-label'), 'OCR da metade atual');
+    await page.locator('#langToggle').selectOption('es');
+    await label.filter({hasText:'60% de esta mitad (no del documento completo).'}).waitFor();
+    await state('Hoja 2 de 6 · derecha · OCR 10%');
+    await label.filter({hasText:'10% de esta mitad'}).waitFor();
+    assert.equal(await bar.getAttribute('aria-valuenow'), '10');
+    await state('Creando EPUB…');
+    await label.filter({hasText:'Creando el archivo de salida'}).waitFor();
+    assert.equal(await bar.getAttribute('aria-valuenow'), null);
+    await state('Conversión cancelada. Podés volver a intentarlo.', false);
+    await progress.waitFor({state:'hidden'});
+    assert.equal(await progress.locator('.bar').getAttribute('aria-valuenow'), null);
+  });
+
   await step('sin conexión: se descargan las herramientas y se recuerda', async () => {
     await page.goto(url);
     await page.locator('#offlineBtn').click();

@@ -116,7 +116,7 @@ async function writeDocument(blocks,format,title) {
   return zip.generateAsync({type:'blob',mimeType:'application/epub+zip',compression:'DEFLATE'});
 }
 let selected=null, resultURL=null, version=0, busy=false, conversion=null;
-const message=text=>{$('docStatus').textContent=text;};
+const message=text=>{const status=$('docStatus');status.dataset.progressText=text;status.textContent=text;};
 function clearResult(){$('docConvert').hidden=false;if(resultURL)URL.revokeObjectURL(resultURL);resultURL=null;$('docDownload').hidden=true;$('docPreviewWrap').hidden=true;}
 $('docFile').addEventListener('change',()=>{
   version++;selected=$('docFile').files[0]||null;clearResult();
